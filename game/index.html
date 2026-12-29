@@ -113,12 +113,15 @@ for(const p of pops){p.y-=40*dt;p.a-=dt*1.2;x.globalAlpha=Math.max(p.a,0);x.fill
 if(flash>0){x.fillStyle=`rgba(255,90,36,${flash*0.35})`;x.fillRect(0,0,W,H);flash-=dt*2}
 requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-$('share').onclick=async()=>{const k=document.createElement('canvas');k.width=k.height=1080;const g=k.getContext('2d');
-g.fillStyle='#0f2a1b';g.fillRect(0,0,1080,1080);g.fillStyle='#1c4d2d';g.fillRect(0,840,1080,240);
-if(happy.complete&&happy.naturalWidth){const h=400,w=h*happy.naturalWidth/happy.naturalHeight;g.drawImage(happy,(1080-w)/2-300,60,w,h)}
-g.textAlign='center';g.fillStyle='#f4efd2';g.font='700 70px Fredoka, sans-serif';g.fillText('I scored',640,320);
-g.fillStyle='#b9e04c';g.font='700 220px Fredoka, sans-serif';g.fillText(score,640,560);
-g.fillStyle='#f4efd2';g.font='700 52px Fredoka, sans-serif';g.fillText('in Dino Slice. Can you beat me?',540,920);g.font='500 42px Fredoka, sans-serif';g.fillText('dinocanbake.com/game   @dinocanbake',540,1000);
+$('share').onclick=async()=>{const k=document.createElement('canvas');k.width=1080;k.height=1920;const g=k.getContext('2d');
+const gr=g.createLinearGradient(0,0,0,1920);gr.addColorStop(0,'#1c4d2d');gr.addColorStop(1,'#0f2a1b');g.fillStyle=gr;g.fillRect(0,0,1080,1920);
+g.fillStyle='#b9e04c';g.fillRect(0,0,1080,14);
+if(happy.complete&&happy.naturalWidth){const h=620,w=h*happy.naturalWidth/happy.naturalHeight;g.drawImage(happy,(1080-w)/2,250,w,h)}
+g.textAlign='center';g.fillStyle='#f4efd2';g.font='700 90px Fredoka, sans-serif';g.fillText('I scored',540,1030);
+g.fillStyle='#b9e04c';g.font='700 360px Fredoka, sans-serif';g.fillText(score,540,1370);
+g.fillStyle='#f4efd2';g.font='700 84px Fredoka, sans-serif';g.fillText('in Dino Slice',540,1490);g.fillText('Can you beat me?',540,1590);
+g.fillStyle='#b9e04c';g.font='700 62px Fredoka, sans-serif';g.fillText('dinocanbake.com/game',540,1700);
+g.fillStyle='#f4efd2';g.font='500 52px Fredoka, sans-serif';g.fillText('@dinocanbake',540,1770);
 const blob=await new Promise(r=>k.toBlob(r,'image/png'));const f=new File([blob],'dino-slice-score.png',{type:'image/png'});const text='I scored '+score+' in Dino Slice! Can you beat me? dinocanbake.com/game @dinocanbake';
 if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text})}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;a.click()}};
 </script>
