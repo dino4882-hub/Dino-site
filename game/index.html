@@ -32,6 +32,7 @@ a{color:#b9e04c}
 <p>Swipe to slice nuts and fruit.</p>
 <p>Don't slice sugar, wheat, milk or eggs. Three slips and the kitchen closes.</p>
 <p id='best0'></p>
+<p style='font-size:.8rem;opacity:.6'>sound v3</p>
 <button id='go'>Play</button>
 </div>
 <div class='scr hide' id='over'>
@@ -61,12 +62,13 @@ let best=+localStorage.getItem('dinoSliceBest')||0;
 $('best0').textContent=best?'Best score: '+best:'';
 function hud(){const l=Math.max(lives,0);$('sc').textContent=score;$('lv').textContent='❤️'.repeat(l)+'🤍'.repeat(3-l)}
 let ac,muted=false,lastSw=0;
+addEventListener('pointerdown',()=>{try{A();const a=ac,b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}},{once:false});
 function A(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return muted?null:ac}catch(e){return null}}
-function buzz(){const a=A();if(!a)return;const t=a.currentTime,g=a.createGain();g.connect(a.destination);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+0.45);for(const f of [110,113]){const o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*0.6,t+0.42);o.connect(g);o.start(t);o.stop(t+0.45)}}
-function pip(){const a=A();if(!a)return;const t=a.currentTime,g=a.createGain(),o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(1040,t+0.12);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+0.01);g.gain.exponentialRampToValueAtTime(0.001,t+0.18);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+0.2)}
-function swish(){const a=A();if(!a)return;const n=performance.now();if(n-lastSw<180)return;lastSw=n;const t=a.currentTime,len=Math.floor(a.sampleRate*0.15),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const s=a.createBufferSource();s.buffer=buf;const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(1200,t);f.frequency.exponentialRampToValueAtTime(4500,t+0.14);const g=a.createGain();g.gain.value=0.22;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t)}
+function buzz(){const a=A();if(!a)return;const t=a.currentTime,g=a.createGain();g.connect(a.destination);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.6,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+0.45);for(const f of [110,113]){const o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*0.6,t+0.42);o.connect(g);o.start(t);o.stop(t+0.45)}}
+function pip(){const a=A();if(!a)return;const t=a.currentTime,g=a.createGain(),o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(1040,t+0.12);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.01);g.gain.exponentialRampToValueAtTime(0.001,t+0.18);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+0.2)}
+function swish(){const a=A();if(!a)return;const n=performance.now();if(n-lastSw<180)return;lastSw=n;const t=a.currentTime,len=Math.floor(a.sampleRate*0.15),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const s=a.createBufferSource();s.buffer=buf;const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(1200,t);f.frequency.exponentialRampToValueAtTime(4500,t+0.14);const g=a.createGain();g.gain.value=0.7;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t)}
 function mood(m,say){if(m==='cheer'&&dino.m==='ouch'&&dino.t>0.4)return;dino.m=m;dino.t=1;dino.say=say}
-function start(){A();items=[];bits=[];pops=[];score=0;lives=3;combo=0;spawnT=0.4;t0=performance.now();run=true;dino.m='idle';dino.t=0;$('start').classList.add('hide');$('over').classList.add('hide');hud()}
+function start(){A();pip();items=[];bits=[];pops=[];score=0;lives=3;combo=0;spawnT=0.4;t0=performance.now();run=true;dino.m='idle';dino.t=0;$('start').classList.add('hide');$('over').classList.add('hide');hud()}
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊'};$('go').onclick=start;$('again').onclick=start;
 const lvl=()=>Math.min(1+(performance.now()-t0)/20000,4);
 function spawn(){const L=lvl(),n=1+Math.floor(Math.random()*(L+1)),pb=Math.min(0.14+0.07*L,0.4);for(let i=0;i<n;i++){const bad=Math.random()<pb,r=Math.max(28,Math.min(W,H)*0.075),px=W*0.15+Math.random()*W*0.7,h=H*(0.5+Math.random()*0.35),g=H*1.1;items.push({x:px,y:H+r,vx:(W/2-px)*(0.3+Math.random()*0.4),vy:-Math.sqrt(2*g*h),r,bad,e:bad?BADK[Math.floor(Math.random()*BADK.length)]:GOOD[Math.floor(Math.random()*GOOD.length)],rot:0,vr:(Math.random()-0.5)*4})}}
