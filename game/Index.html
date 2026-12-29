@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'>
+<title>Dino Slice | Dino Can Bake &amp; More</title>
+<link rel='icon' href='../logo-mark.png'>
+<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&amp;display=swap'>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0f2a1b;font-family:Fredoka,sans-serif;color:#f4efd2;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:12px 16px;font-size:1.5rem;font-weight:700;pointer-events:none}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(9,28,17,.9)}
+.scr img{width:120px}
+.scr h1{font-size:2.4rem;margin:10px 0}
+.scr p{max-width:340px;font-size:1.1rem;margin:6px 0}
+button{font:inherit;font-weight:700;font-size:1.2rem;border:0;border-radius:999px;padding:12px 30px;margin:8px;background:#f15a24;color:#fff;cursor:pointer}
+button.alt{background:#b9e04c;color:#16251a}
+.hide{display:none}
+a{color:#b9e04c}
+</style>
+</head>
+<body>
+<canvas id='c'></canvas>
+<div id='hud'><span id='sc'>0</span><span id='lv'></span></div>
+<div class='scr' id='start'>
+<img src='../logo-mark.png' alt='Dino'>
+<h1>Dino Slice</h1>
+<p>Swipe to slice nuts and fruit.</p>
+<p>Don't slice sugar, wheat, milk or eggs. Three slips and the kitchen closes.</p>
+<p id='best0'></p>
+<button id='go'>Play</button>
+</div>
+<div class='scr hide' id='over'>
+<img src='../logo-mark.png' alt='Dino'>
+<h1 id='msg'></h1>
+<p id='res'></p>
+<button id='again'>Play again</button>
+<button class='alt' id='share'>Share my score</button>
+<p>Post your score and tag @dinocanbake. The best score each week wins a Dino prize.</p>
+<p><a href='../'>Back to Dino Can Bake</a></p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const c=$('c'),x=c.getContext('2d');let W,H,bg;
+function rs(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1c4d2d');bg.addColorStop(1,'#0f2a1b')}
+rs();addEventListener('resize',rs);
+const GOOD=['🥜','🌰','🥥','🍓','🫐','🍎','🍌','🥝'];
+const BAD={sugar:'Sugar!','🌾':'Gluten!','🥛':'Not vegan!','🥚':'Not vegan!'};
+const BADK=Object.keys(BAD);
+let items=[],bits=[],pops=[],trail=[],score=0,lives=3,t0=0,run=false,spawnT=0,combo=0,flash=0,down=false,last=null;
+let best=+localStorage.getItem('dinoSliceBest')||0;
+$('best0').textContent=best?'Best score: '+best:'';
+function hud(){const l=Math.max(lives,0);$('sc').textContent=score;$('lv').textContent='❤️'.repeat(l)+'🤍'.repeat(3-l)}
+function start(){items=[];bits=[];pops=[];score=0;lives=3;combo=0;spawnT=0.4;t0=performance.now();run=true;$('start').classList.add('hide');$('over').classList.add('hide');hud()}
+$('go').onclick=start;$('again').onclick=start;
+const lvl=()=>Math.min(1+(performance.now()-t0)/45000,3);
+function spawn(){const L=lvl(),n=1+Math.floor(Math.random()*(L+0.6));for(let i=0;i<n;i++){const bad=Math.random()<0.12+0.08*L,r=Math.max(28,Math.min(W,H)*0.075),px=W*0.15+Math.random()*W*0.7,h=H*(0.5+Math.random()*0.35),g=H*1.1;items.push({x:px,y:H+r,vx:(W/2-px)*(0.3+Math.random()*0.4),vy:-Math.sqrt(2*g*h),r,bad,e:bad?BADK[Math.floor(Math.random()*BADK.length)]:GOOD[Math.floor(Math.random()*GOOD.length)],rot:0,vr:(Math.random()-0.5)*4})}}
+function sd(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(a.x+t*dx-p.x,a.y+t*dy-p.y)}
+function pop(t,px,py,col){pops.push({t,x:px,y:py,a:1,col})}
+function end(){run=false;const rec=score>best&&score>0;if(rec){best=score;localStorage.setItem('dinoSliceBest',best)}
+$('msg').textContent=rec?'Roar-some!':'Oh no, sugar!';
+$('res').textContent=rec?`New record: ${score}. 80 million years of baking, and you beat them all.`:`Dino can't bake with that. You scored ${score}. Best: ${best}.`;
+setTimeout(()=>$('over').classList.remove('hide'),700)}
+function slice(a,b){if(Math.hypot(b.x-a.x,b.y-a.y)<4)return;for(const o of items){if(o.cut||!run||sd(o,a,b)>o.r)continue;o.cut=true;
+for(const s of [-1,1])bits.push({x:o.x,y:o.y,vx:o.vx+s*90,vy:o.vy*0.4,rot:o.rot,vr:s*4,r:o.r,e:o.e,s});
+for(let i=0;i<8;i++)bits.push({x:o.x,y:o.y,vx:(Math.random()-0.5)*400,vy:(Math.random()-0.8)*400,j:1,col:o.bad?'#f15a24':'#b9e04c'});
+if(o.bad){lives--;flash=1;if(navigator.vibrate)navigator.vibrate(150);pop(BAD[o.e],o.x,o.y,'#f15a24');if(lives<=0)end()}else{score++;combo++;pop('+1',o.x,o.y,'#b9e04c')}hud()}}
+c.addEventListener('pointerdown',e=>{down=true;combo=0;last={x:e.clientX,y:e.clientY};trail=[{x:last.x,y:last.y,t:performance.now()}]});
+c.addEventListener('pointermove',e=>{if(!down)return;const p={x:e.clientX,y:e.clientY,t:performance.now()};trail.push(p);slice(last,p);last=p});
+addEventListener('pointerup',()=>{down=false;if(run&&combo>=3){score+=combo;pop('Combo +'+combo,W/2,H*0.35,'#f4efd2');hud()}combo=0});
+addEventListener('pointercancel',()=>{down=false});
+function drawE(e,r,mark){if(mark){x.strokeStyle='rgba(241,90,36,.9)';x.lineWidth=4;x.beginPath();x.arc(0,0,r*1.05,0,7);x.stroke()}
+if(e==='sugar'){const s=r*1.3;x.fillStyle='#fff';x.strokeStyle='#b0bec5';x.lineWidth=3;x.beginPath();if(x.roundRect)x.roundRect(-s/2,-s/2,s,s,8);else x.rect(-s/2,-s/2,s,s);x.fill();x.stroke();x.fillStyle='#dfe7ea';x.fillRect(-s/2+6,-s/2+6,s*0.3,s*0.3)}
+else{x.font=Math.round(r*1.7)+'px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,0,r*0.08)}}
+let prev=performance.now();
+function loop(t){const dt=Math.min((t-prev)/1000,0.05);prev=t;const g=H*1.1,s=run?0.85+0.2*lvl():1;
+x.fillStyle=bg;x.fillRect(0,0,W,H);
+if(run){spawnT-=dt;if(spawnT<=0){spawn();spawnT=1.6/lvl()}}
+for(const o of items){o.vy+=g*dt*s;o.x+=o.vx*dt*s;o.y+=o.vy*dt*s;o.rot+=o.vr*dt;x.save();x.translate(o.x,o.y);x.rotate(o.rot);drawE(o.e,o.r,o.bad);x.restore()}
+items=items.filter(o=>!o.cut&&!(o.vy>0&&o.y>H+o.r*2));
+for(const b of bits){b.vy+=g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.j){b.j-=dt*1.5;x.globalAlpha=Math.max(b.j,0);x.fillStyle=b.col;x.beginPath();x.arc(b.x,b.y,4,0,7);x.fill();x.globalAlpha=1}else{b.rot+=b.vr*dt;x.save();x.translate(b.x,b.y);x.rotate(b.rot);x.beginPath();x.rect(b.s<0?-b.r*1.4:0,-b.r*1.4,b.r*1.4,b.r*2.8);x.clip();drawE(b.e,b.r,false);x.restore()}}
+bits=bits.filter(b=>b.j?b.j>0:b.y<H+b.r*3);
+const now=performance.now();trail=trail.filter(p=>now-p.t<160);
+if(trail.length>1){x.strokeStyle='#f4efd2';x.lineCap='round';x.lineJoin='round';x.lineWidth=6;x.beginPath();x.moveTo(trail[0].x,trail[0].y);for(const p of trail)x.lineTo(p.x,p.y);x.stroke()}
+for(const p of pops){p.y-=40*dt;p.a-=dt*1.2;x.globalAlpha=Math.max(p.a,0);x.fillStyle=p.col;x.font='700 26px Fredoka,sans-serif';x.textAlign='center';x.fillText(p.t,p.x,p.y)}x.globalAlpha=1;pops=pops.filter(p=>p.a>0);
+if(flash>0){x.fillStyle=`rgba(241,90,36,${flash*0.35})`;x.fillRect(0,0,W,H);flash-=dt*2}
+requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+const logo=new Image();logo.src='../logo-mark.png';
+$('share').onclick=async()=>{const k=document.createElement('canvas');k.width=k.height=1080;const g=k.getContext('2d');
+g.fillStyle='#0f2a1b';g.fillRect(0,0,1080,1080);g.fillStyle='#1c4d2d';g.fillRect(0,840,1080,240);
+if(logo.complete&&logo.naturalWidth){const h=360,w=h*logo.naturalWidth/logo.naturalHeight;g.drawImage(logo,(1080-w)/2,80,w,h)}
+g.textAlign='center';g.fillStyle='#f4efd2';g.font='700 70px Fredoka, sans-serif';g.fillText('I scored',540,540);
+g.fillStyle='#b9e04c';g.font='700 190px Fredoka, sans-serif';g.fillText(score,540,730);
+g.fillStyle='#f4efd2';g.font='700 52px Fredoka, sans-serif';g.fillText('in Dino Slice. Can you beat me?',540,920);g.font='500 42px Fredoka, sans-serif';g.fillText('dinocanbake.com/game   @dinocanbake',540,1000);
+const blob=await new Promise(r=>k.toBlob(r,'image/png'));const f=new File([blob],'dino-slice-score.png',{type:'image/png'});const text='I scored '+score+' in Dino Slice! Can you beat me? dinocanbake.com/game @dinocanbake';
+if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text})}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;a.click()}};
+</script>
+</body>
+</html>
