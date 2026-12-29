@@ -37,6 +37,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(15,42,27,.94);backdrop-f
 .bar nav a:hover{color:var(--lime)}.bar nav a.btn,.bar nav a.btn:hover{color:#fff}
 .bar .btn{padding:8px 18px;font-size:.95rem}
 .hero{min-height:88vh;display:flex;align-items:center;padding:70px 0;background:linear-gradient(100deg,rgba(9,28,17,.95) 0%,rgba(9,28,17,.8) 45%,rgba(9,28,17,.3) 100%),url('kitchen-hero.jpg') center/cover no-repeat}
+.hero .wrap{width:100%;box-sizing:border-box}
 .hero img{width:170px;margin-bottom:20px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
 .hero h1{font-size:clamp(2.5rem,7.5vw,4.8rem);font-weight:700;max-width:12ch;color:var(--papyrus)}
 .hero p{max-width:520px;margin:18px 0 22px;font-size:1.15rem}
@@ -72,6 +73,7 @@ footer{padding:26px 22px calc(26px + env(safe-area-inset-bottom));text-align:cen
 @media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}.tile.wide{grid-column:span 2}.tile.wide .ph{aspect-ratio:16/8}}
 @media(min-width:860px){.two{grid-template-columns:auto 1fr}.story .two{grid-template-columns:1fr 1fr}}
 @media(min-width:960px){.grid{grid-template-columns:repeat(3,1fr)}}
+.playbox{display:flex;align-items:center;gap:28px;justify-content:center;text-align:left}.playbox img{height:200px;width:auto}@media(max-width:700px){.playbox{flex-direction:column;text-align:center}.playbox img{height:170px}}
 @media(max-width:700px){.bar nav a{display:none}.bar nav .btn{display:inline-block}.hero{background:linear-gradient(180deg,rgba(9,28,17,.88),rgba(9,28,17,.82)),url('kitchen-hero.jpg') center/cover no-repeat}.hero .btn+.btn{margin:12px 0 0}.hero img{width:140px}.float{display:none}}
 </style>
 </head>
@@ -84,6 +86,7 @@ footer{padding:26px 22px calc(26px + env(safe-area-inset-bottom));text-align:cen
 <a href='#products'>Products</a>
 <a href='#wholesale'>Wholesale</a>
 <a href='#contact'>Contact</a>
+<a href='game/'>Play</a>
 <a class='btn' href='https://wa.me/96176189032?text=Hello%20Dino%20Can%20Bake%2C%20I%20would%20like%20to%20place%20an%20order.'>WhatsApp</a>
 </nav>
 </div>
@@ -99,6 +102,7 @@ footer{padding:26px 22px calc(26px + env(safe-area-inset-bottom));text-align:cen
 <div class='chips'><span>Vegan</span><span>Gluten-free</span><span>Refined sugar-free</span></div>
 <a class='btn' href='https://wa.me/96176189032?text=Hello%20Dino%20Can%20Bake%2C%20I%20would%20like%20to%20place%20an%20order.'>Order on WhatsApp</a>
 <a class='btn ghost' href='#products'>See our products</a>
+<a class='btn ghost' href='game/'>Play Dino Slice</a>
 </div>
 </div>
 
@@ -170,6 +174,16 @@ footer{padding:26px 22px calc(26px + env(safe-area-inset-bottom));text-align:cen
 </div>
 </section>
 
+<section id='play' class='band'>
+<div class='wrap playbox'>
+<img src='dino-happy.png' alt='Dino the chef cheering'>
+<div>
+<h2>Play Dino Slice</h2>
+<p>Slice nuts and fruit, dodge sugar, wheat, milk and eggs. Share your score and tag @dinocanbake. The best score each week wins a Dino prize.</p>
+<a class='btn' href='game/'>Play now</a>
+</div>
+</div>
+</section>
 <section class='story'>
 <div class='wrap two'>
 <img src='tray.jpg' alt='A tray of Dino Can Bake bars, cookies and snacks' loading='lazy'>
