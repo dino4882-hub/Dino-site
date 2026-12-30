@@ -9,6 +9,9 @@
 <meta property='og:description' content='Vegan, gluten-free, refined sugar-free nut butters and snacks from Tripoli, Lebanon.'>
 <meta property='og:image' content='https://dinocanbake.com/kitchen-hero.jpg'>
 <link rel='icon' href='logo-mark.png'>
+<link rel='canonical' href='https://dinocanbake.com/'>
+<link rel='alternate' hreflang='en' href='https://dinocanbake.com/'>
+<link rel='alternate' hreflang='ar' href='https://dinocanbake.com/ar/'>
 <link rel='preconnect' href='https://fonts.googleapis.com'>
 <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
 <link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&amp;family=Nunito+Sans:wght@400;700&amp;display=swap'>
@@ -36,6 +39,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(15,42,27,.94);backdrop-f
 .bar nav a{text-decoration:none;color:var(--mist);font-weight:700}
 .bar nav a:hover{color:var(--lime)}.bar nav a.btn,.bar nav a.btn:hover{color:#fff}
 .bar .btn{padding:8px 18px;font-size:.95rem}
+.bar nav a.lang{border:2px solid var(--mist);border-radius:999px;padding:2px 14px;font-size:.95rem}.bar nav a.lang:hover{border-color:var(--lime)}
 .hero{min-height:88vh;display:flex;align-items:center;padding:70px 0;background:linear-gradient(100deg,rgba(9,28,17,.95) 0%,rgba(9,28,17,.8) 45%,rgba(9,28,17,.3) 100%),url('kitchen-hero.jpg') center/cover no-repeat}
 .hero .wrap{width:100%;box-sizing:border-box}
 .hero img{width:170px;margin-bottom:20px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
@@ -74,7 +78,7 @@ footer{padding:26px 22px calc(26px + env(safe-area-inset-bottom));text-align:cen
 @media(min-width:860px){.two{grid-template-columns:auto 1fr}.story .two{grid-template-columns:1fr 1fr}}
 @media(min-width:960px){.grid{grid-template-columns:repeat(3,1fr)}}
 .playbox{display:flex;align-items:center;gap:28px;justify-content:center;text-align:left}.playbox img{height:200px;width:auto}@media(max-width:700px){.playbox{flex-direction:column;text-align:center}.playbox img{height:170px}}
-@media(max-width:700px){.bar nav a{display:none}.bar nav .btn{display:inline-block}.hero{background:linear-gradient(180deg,rgba(9,28,17,.88),rgba(9,28,17,.82)),url('kitchen-hero.jpg') center/cover no-repeat}.hero .btn+.btn{margin:12px 0 0}.hero img{width:140px}.float{display:none}}
+@media(max-width:700px){.bar nav a{display:none}.bar nav .btn,.bar nav a.lang{display:inline-block}.hero{background:linear-gradient(180deg,rgba(9,28,17,.88),rgba(9,28,17,.82)),url('kitchen-hero.jpg') center/cover no-repeat}.hero .btn+.btn{margin:12px 0 0}.hero img{width:140px}.float{display:none}}
 </style>
 <script async src='https://www.googletagmanager.com/gtag/js?id=G-BS7M19V261'></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-BS7M19V261');</script>
@@ -89,6 +93,7 @@ footer{padding:26px 22px calc(26px + env(safe-area-inset-bottom));text-align:cen
 <a href='#wholesale'>Wholesale</a>
 <a href='#contact'>Contact</a>
 <a href='game/'>Play</a>
+<a class='lang' href='ar/' hreflang='ar' lang='ar'>العربية</a>
 <a class='btn' href='https://wa.me/96176189032?text=Hello%20Dino%20Can%20Bake%2C%20I%20would%20like%20to%20place%20an%20order.'>WhatsApp</a>
 </nav>
 </div>
@@ -181,7 +186,7 @@ footer{padding:26px 22px calc(26px + env(safe-area-inset-bottom));text-align:cen
 <img src='dino-happy.png' alt='Dino the chef cheering'>
 <div>
 <h2>Play Dino Slice</h2>
-<p>Slice nuts and fruit, dodge sugar, wheat, milk and eggs. Share your score and tag @dinocanbake. The best score each week wins a Dino prize.</p>
+<p>Slice nuts and seeds, dodge sugar, wheat, milk and eggs. Share your score and tag @dinocanbake. The best score each week wins a Dino prize.</p>
 <a class='btn' href='game/'>Play now</a>
 </div>
 </div>
