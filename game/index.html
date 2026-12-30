@@ -73,10 +73,14 @@ function pip(){const a=A();if(!a)return;const t=a.currentTime,g=a.createGain(),o
 function swish(){const a=A();if(!a)return;const n=performance.now();if(n-lastSw<180)return;lastSw=n;const t=a.currentTime,len=Math.floor(a.sampleRate*0.15),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const s=a.createBufferSource();s.buffer=buf;const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(1200,t);f.frequency.exponentialRampToValueAtTime(4500,t+0.14);const g=a.createGain();g.gain.value=0.7;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t)}
 function mood(m,say){if(m==='cheer'&&dino.m==='ouch'&&dino.t>0.4)return;dino.m=m;dino.t=1;dino.say=say}
 function mood2(){dino.t=1.6}
-function start(){A();pip();items=[];bits=[];pops=[];score=0;lives=3;combo=0;spawnT=0.4;t0=performance.now();run=true;dino.m='idle';dino.t=0;$('start').classList.add('hide');$('over').classList.add('hide');hud()}
+function start(){playT=0;pauseT=0;cur=1;A();pip();items=[];bits=[];pops=[];score=0;lives=3;combo=0;spawnT=0.4;t0=performance.now();run=true;dino.m='idle';dino.t=0;$('start').classList.add('hide');$('over').classList.add('hide');hud()}
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊'};$('go').onclick=start;$('again').onclick=start;
-const lvl=()=>Math.min(1+(performance.now()-t0)/20000,4);
-function spawn(){const L=lvl(),n=1+Math.floor(Math.random()*(L+1)),pb=Math.min(0.14+0.07*L,0.4);for(let i=0;i<n;i++){const bad=Math.random()<pb,r=Math.max(28,Math.min(W,H)*0.075),px=W*0.15+Math.random()*W*0.7,h=H*(0.5+Math.random()*0.35),g=H*1.1;items.push({x:px,y:H+r,vx:(W/2-px)*(0.3+Math.random()*0.4),vy:-Math.sqrt(2*g*h),r,bad,e:bad?BADK[Math.floor(Math.random()*BADK.length)]:(Math.random()<0.07?'jar':GOOD[Math.floor(Math.random()*GOOD.length)]),rot:0,vr:(Math.random()-0.5)*4})}}
+/* DIFFICULTY: seconds per level (bigger = easier), and the top level */
+/* Each level lasts LEVEL_SECS seconds, then a short breather (PAUSE_SECS) and the next level starts a little harder. */
+const LEVEL_SECS=30,PAUSE_SECS=2.5,MAX_LEVEL=6;
+const GAP=L=>Math.max(0.8,1.5-0.13*(L-1)); /* seconds between waves: smaller = harder */
+let playT=0,pauseT=0,cur=1;const lvl=()=>Math.min(cur,MAX_LEVEL);
+function spawn(){if(items.length>=5)return;const L=lvl(),n=1+(Math.random()<Math.min(0.15+0.1*(L-1),0.6)?1:0)+(L>=4&&Math.random()<0.25?1:0),pb=Math.min(0.14+0.05*L,0.35);for(let i=0;i<n;i++){const bad=Math.random()<pb,r=Math.max(28,Math.min(W,H)*0.075),px=W*0.15+Math.random()*W*0.7,h=H*(0.5+Math.random()*0.35),g=H*1.1;items.push({x:px,y:H+r,vx:(W/2-px)*(0.3+Math.random()*0.4),vy:-Math.sqrt(2*g*h),r,bad,e:bad?BADK[Math.floor(Math.random()*BADK.length)]:(Math.random()<0.07?'jar':GOOD[Math.floor(Math.random()*GOOD.length)]),rot:0,vr:(Math.random()-0.5)*4})}}
 function sd(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(a.x+t*dx-p.x,a.y+t*dy-p.y)}
 function pop(t,px,py,col){pops.push({t,x:px,y:py,a:1,col})}
 function end(){run=false;$('lvl').textContent='';mood('ouch','Oh no, sugar!');const rec=score>best&&score>0;if(rec){best=score;localStorage.setItem('dinoSliceBest',best)}
@@ -125,11 +129,11 @@ x.drawImage(im,px+ox,py+oy,dw,dh);
 if(dino.t>0.25&&dino.say){x.font='700 18px Fredoka,sans-serif';const w=x.measureText(dino.say).width+24;x.globalAlpha=Math.min(dino.t*2,1);x.fillStyle='#f4efd2';rr(px+dw+6,py+10,w,34,17);x.fill();x.fillStyle='#16251a';x.textAlign='left';x.textBaseline='middle';x.fillText(dino.say,px+dw+18,py+28)}
 x.restore()}
 let prev=performance.now();
-function loop(t){const dt=Math.min((t-prev)/1000,0.05);prev=t;const g=H*1.1,s=run?0.9+0.15*lvl():1;
+function loop(t){const dt=Math.min((t-prev)/1000,0.05);prev=t;const g=H*1.1,s=run?0.9+0.04*lvl():1;
 x.fillStyle=bg;x.fillRect(0,0,W,H);
 dino.t=Math.max(0,dino.t-dt*1.3);if(!dino.t)dino.m='idle';
 drawDino();
-if(run){$('lvl').textContent='Level '+Math.floor(lvl());spawnT-=dt;if(spawnT<=0){spawn();spawnT=1.3/lvl()}}
+if(run){$('lvl').textContent='Level '+cur;if(pauseT>0){pauseT-=dt}else{playT+=dt;if(playT>=cur*LEVEL_SECS){cur++;pauseT=PAUSE_SECS;spawnT=1;mood('cheer','Level '+cur+'!')}else{spawnT-=dt;if(spawnT<=0){spawn();spawnT=GAP(lvl())}}}}
 for(const o of items){o.vy+=g*dt*s;o.x+=o.vx*dt*s;o.y+=o.vy*dt*s;o.rot+=o.vr*dt;x.save();x.translate(o.x,o.y);x.rotate(o.rot);drawE(o.e,o.r,o.bad);x.restore()}
 items=items.filter(o=>!o.cut&&!(o.vy>0&&o.y>H+o.r*2));
 for(const b of bits){b.vy+=g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.j){b.j-=dt*1.5;x.globalAlpha=Math.max(b.j,0);x.fillStyle=b.col;x.beginPath();x.arc(b.x,b.y,4,0,7);x.fill();x.globalAlpha=1}else{b.rot+=b.vr*dt;x.save();x.translate(b.x,b.y);x.rotate(b.rot);x.beginPath();x.rect(b.s<0?-b.r*1.4:0,-b.r*1.4,b.r*1.4,b.r*2.8);x.clip();drawE(b.e,b.r,false);x.restore()}}
@@ -137,6 +141,7 @@ bits=bits.filter(b=>b.j?b.j>0:b.y<H+b.r*3);
 const now=performance.now();trail=trail.filter(p=>now-p.t<160);
 if(trail.length>1){x.strokeStyle='#f4efd2';x.lineCap='round';x.lineJoin='round';x.lineWidth=6;x.beginPath();x.moveTo(trail[0].x,trail[0].y);for(const p of trail)x.lineTo(p.x,p.y);x.stroke()}
 for(const p of pops){p.y-=40*dt;p.a-=dt*1.2;x.globalAlpha=Math.max(p.a,0);x.fillStyle=p.col;x.font='700 26px Fredoka,sans-serif';x.textAlign='center';x.fillText(p.t,p.x,p.y)}x.globalAlpha=1;pops=pops.filter(p=>p.a>0);
+if(run&&pauseT>0){x.save();x.globalAlpha=Math.min(1,pauseT*2);x.textAlign='center';x.fillStyle='#f4efd2';x.font='700 56px Fredoka,sans-serif';x.fillText('Level '+cur,W/2,H*0.4);x.fillStyle='#b9e04c';x.font='700 24px Fredoka,sans-serif';x.fillText('Get ready',W/2,H*0.4+40);x.restore()}
 if(flash>0){x.fillStyle=`rgba(255,90,36,${flash*0.35})`;x.fillRect(0,0,W,H);flash-=dt*2}
 requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
